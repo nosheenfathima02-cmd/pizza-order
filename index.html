@@ -231,7 +231,7 @@ textarea{width:100%;min-height:120px;resize:vertical}
   <section id="vList" style="display:grid;gap:12px" hidden>
     <div class="panel">
       <h2 style="font-size:1.15rem">Upload students and teachers</h2>
-      <p class="help">Upload an Excel or CSV file, or paste the list. Columns: <code>Name</code>, <code>Grade</code>, and <code>Gender</code> for Grades 5–10 only. Grade can be <code>Preschool</code>, <code>JK</code>, <code>SK</code>, <code>KG</code>, <code>1</code>–<code>10</code> or <code>Teacher</code>. Gender: <code>M</code>/<code>F</code> or <code>Boy</code>/<code>Girl</code>.</p>
+      <p class="help">Upload an Excel or CSV file, or paste the list. Columns: <code>Name</code>, <code>Grade</code>, and <code>Gender</code> for Grades 6–8 only. Grade can be <code>Preschool</code>, <code>JK</code>, <code>SK</code>, <code>KG</code>, <code>1</code>–<code>10</code> or <code>Teacher</code>. Gender: <code>M</code>/<code>F</code> or <code>Boy</code>/<code>Girl</code>.</p>
       <div class="grid2">
         <label class="f">Upload file (.xlsx, .xls, .csv)<input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt"></label>
         <label class="f">When saving
@@ -280,8 +280,10 @@ const GROUPS=[
   {k:'g12',label:'Grades 1 & 2',short:'Gr 1 & 2'},
   {k:'g3',label:'Grade 3',short:'Gr 3'},
   {k:'g4',label:'Grade 4',short:'Gr 4'},
-  {k:'boys',label:'Grades 5–10 Boys',short:'Gr 5–10 Boys'},
-  {k:'girls',label:'Grades 5–10 Girls',short:'Gr 5–10 Girls'},
+  {k:'g5',label:'Grade 5',short:'Gr 5'},
+  {k:'boys',label:'Grades 6–8 Boys',short:'Gr 6–8 Boys'},
+  {k:'girls',label:'Grades 6–8 Girls',short:'Gr 6–8 Girls'},
+  {k:'hs',label:'High School',short:'High School'},
   {k:'teachers',label:'Teachers',short:'Teachers'},
   {k:'check',label:'Needs checking',short:'Needs checking'}
 ];
@@ -337,7 +339,9 @@ function groupOf(p){
   if(n===1||n===2) return 'g12';
   if(n===3) return 'g3';
   if(n===4) return 'g4';
-  if(n>=5&&n<=12){ if(p.gender==='M') return 'boys'; if(p.gender==='F') return 'girls'; }
+  if(n===5) return 'g5';
+  if(n>=6&&n<=8){ if(p.gender==='M') return 'boys'; if(p.gender==='F') return 'girls'; }
+  if(n>=9&&n<=12) return 'hs';
   return 'check';
 }
 function groupLabel(p){return GROUPS.find(g=>g.k===groupOf(p)).label}
@@ -407,7 +411,7 @@ function tileInner(p){
   if(o.s) b+=`<span class="bdg s">${o.s} Salami</span>`;
   if(hasOrder(o)) b+=o.pay?`<span class="bdg pd">${o.pay==='et'?'ET':'Cash'}</span>`:'<span class="bdg np">Not paid</span>';
   const ow=owesOf(p.id); if(ow.length) b+=`<span class="bdg ow">Owes ${money(ow.reduce((a,x)=>a+x.total,0))}</span>`;
-  return `<span class="n">${esc(p.name)}</span><span class="g">${esc(gradeTxt(p.grade))}${p.gender&&+p.grade>=5?' · '+(p.gender==='M'?'Boy':'Girl'):''}</span>${b?`<span class="badges">${b}</span>`:''}`;
+  return `<span class="n">${esc(p.name)}</span><span class="g">${esc(gradeTxt(p.grade))}${p.gender&&+p.grade>=6&&+p.grade<=8?' · '+(p.gender==='M'?'Boy':'Girl'):''}</span>${b?`<span class="badges">${b}</span>`:''}`;
 }
 function renderNames(){
   const box=$('#names');
@@ -459,13 +463,13 @@ function renderSheet(){
   }
   $('#sheetIn').innerHTML=`
     <div class="sh-head">
-      <div><div class="sh-name">${esc(p.name)}</div><div class="sh-sub">${esc(gradeTxt(p.grade))}${p.gender&&+p.grade>=5?' · '+(p.gender==='M'?'Boy':'Girl'):''} · ${esc(groupLabel(p))} · <button class="btn ghost" style="min-height:0;padding:0;text-decoration:underline" data-a="edit">Edit name/grade</button></div></div>
+      <div><div class="sh-name">${esc(p.name)}</div><div class="sh-sub">${esc(gradeTxt(p.grade))}${p.gender&&+p.grade>=6&&+p.grade<=8?' · '+(p.gender==='M'?'Boy':'Girl'):''} · ${esc(groupLabel(p))} · <button class="btn ghost" style="min-height:0;padding:0;text-decoration:underline" data-a="edit">Edit name/grade</button></div></div>
       <button class="x" data-a="close" aria-label="Close">✕</button>
     </div>
     ${editOpen?`<div class="edit-box"><div class="rowflex">
       <label class="f">Name <input type="text" id="edName" value="${esc(p.name)}"></label>
       <label class="f">Grade <select id="edGrade"><option value="">—</option>${GRADE_OPTS.map(g=>`<option value="${g}"${g===p.grade?' selected':''}>${gradeTxt(g)}</option>`).join('')}</select></label>
-      <label class="f">Boy / Girl (Gr 5–10) <select id="edGender"><option value="">—</option><option value="M"${p.gender==='M'?' selected':''}>Boy</option><option value="F"${p.gender==='F'?' selected':''}>Girl</option></select></label>
+      <label class="f">Boy / Girl (Gr 6–8) <select id="edGender"><option value="">—</option><option value="M"${p.gender==='M'?' selected':''}>Boy</option><option value="F"${p.gender==='F'?' selected':''}>Girl</option></select></label>
       </div><div class="rowflex"><button class="btn primary" data-a="edsave">Save</button><button class="btn" data-a="edcancel">Cancel</button><button class="btn" data-a="remove" style="color:var(--bad)">Remove from list</button></div></div>`:''}
     <div class="quick">${QUICK.map(([c,s])=>`<button class="q ${c&&s?'m':c?'c':'s'}${o.c===c&&o.s===s?' on':''}" data-a="set" data-c="${c}" data-s="${s}">${c&&s?`${c} Cheese<small>+ ${s} Salami</small>`:c?`${c} Cheese<small>${money(c*price)}</small>`:`${s} Salami<small>${money(s*price)}</small>`}</button>`).join('')}</div>
     <div class="steps">
@@ -656,7 +660,7 @@ function showPreview(list){
   const chips=GROUPS.filter(g=>counts[g.k]).map(g=>`<span class="chip${g.k==='check'?' warn':''}" style="min-height:0;padding:3px 10px">${g.label}: ${counts[g.k]}</span>`).join('');
   const replace=$('#mode').value==='replace';
   box.innerHTML=`<div class="preview"><div><b>${list.length}</b> people found.</div><div class="chips">${chips}</div>
-    ${counts.check?'<div style="color:var(--bad)">Some are missing a grade, or Boy/Girl for Grades 5–10. You can fix them later by tapping their name.</div>':''}
+    ${counts.check?'<div style="color:var(--bad)">Some are missing a grade, or Boy/Girl for Grades 6–8. You can fix them later by tapping their name.</div>':''}
     ${replace?`<div style="color:var(--bad);font-weight:600">This will delete the ${roster.length} people already on the list and keep only these ${list.length}.</div>`:''}
     <div class="rowflex"><button class="btn primary" id="saveRoster">${replace?'Replace whole list':'Add to list'}</button><button class="btn" id="cancelRoster">Cancel</button></div></div>`;
   $('#saveRoster').onclick=saveRoster;
